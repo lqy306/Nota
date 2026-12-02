@@ -154,6 +154,15 @@ function hideCursor(cursor: HTMLElement): void {
   cursor.classList.remove(showClass);
 }
 
+/**
+ * 标题的字号和行高由文档主题单独决定。让覆盖层用正文根节点的坐标去
+ * 猜标题光标，会把光标放到标题字形的上方或下方；标题交还给浏览器原生
+ * caret，浏览器可以直接使用标题文本自己的字体度量。
+ */
+function headingOwnsNativeCaret(view: EditorView): boolean {
+  return view.state.selection.$head.parent.type.name === "heading";
+}
+
 function markerTextRect(
   view: EditorView,
   boundary: InlineSyntaxBoundary,
@@ -209,6 +218,7 @@ function arrangeCursor(cursor: HTMLElement, view: EditorView): void {
     view.dom.classList.contains(imeComposingClass) ||
     !view.hasFocus() ||
     innerEditorOwnsCaret(active, view.dom) ||
+    headingOwnsNativeCaret(view) ||
     !isNoShowCursor(view.state)
   ) {
     hideCursor(cursor);

@@ -146,24 +146,28 @@ export function writingModePlugin(initialStart: WritingMode = defaultWritingMode
             return m?.focus ? computePressDark(state) : null;
           },
         },
-        view: () => ({
-          update: (view, prevState) => {
-            const current2 = writingModeKey.getState(view.state);
-            if (!current2) return;
-            const before2 = writingModeKey.getState(prevState);
-            // ⚠️ 三种情况要滚：刚打开打字机模式（把当前行摆正）、光标动了、
-            // 文档变了（换行/删行都会让当前行挪位置）。
-            const wantRoll =
-              current2.typewriter &&
-              (!before2?.typewriter ||
-                view.state.selection.head !== prevState.selection.head ||
-                view.state.doc !== prevState.doc);
-            if (wantRoll) rollToCurrentLine(view);
-            // ⚠️ 恒 `false`：这里只读视图、不改 DOM 结构，说 `true` 会让
-            // ProseMirror 白白重读一遍视图（同 `find.ts` 那条）。
-            return false;
-          },
-        }),
+        view: (view) => {
+          view.dom.classList.toggle(dedicatedNoteClass, initialStart.focus);
+          return {
+            update: (view, prevState) => {
+              const current2 = writingModeKey.getState(view.state);
+              if (!current2) return;
+              const before2 = writingModeKey.getState(prevState);
+              view.dom.classList.toggle(dedicatedNoteClass, current2.focus);
+              // ⚠️ 三种情况要滚：刚打开打字机模式（把当前行摆正）、光标动了、
+              // 文档变了（换行/删行都会让当前行挪位置）。
+              const wantRoll =
+                current2.typewriter &&
+                (!before2?.typewriter ||
+                  view.state.selection.head !== prevState.selection.head ||
+                  view.state.doc !== prevState.doc);
+              if (wantRoll) rollToCurrentLine(view);
+              // ⚠️ 恒 `false`：这里只读视图、不改 DOM 结构，说 `true` 会让
+              // ProseMirror 白白重读一遍视图（同 `find.ts` 那条）。
+              return false;
+            },
+          };
+        },
       }),
   );
 }

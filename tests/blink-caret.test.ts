@@ -101,6 +101,21 @@ testCase("标题光标跟随标题字号，正文保持原行高", () => {
   equal(caretHeightInLine("heading", 12, 18), 12, "小行盒不应被继续压缩");
 });
 
+testCase("标题交给原生光标，避免主题行高导致覆盖层垂直错位", () => {
+  const blinkSource = readFileSync(`${process.cwd()}/src/editor/blink-caret.ts`, "utf8");
+  assertValue(
+    blinkSource.includes("headingOwnsNativeCaret(view)") &&
+      blinkSource.includes('parent.type.name === "heading"'),
+    "标题没有跳过覆盖层光标定位",
+  );
+  assertValue(
+    readFileSync(`${process.cwd()}/src/styles/editor.css`, "utf8").includes(
+      ".editor-mount .ProseMirror :is(h1, h2, h3, h4, h5, h6)",
+    ),
+    "标题没有恢复原生 caret",
+  );
+});
+
 testCase("图片等超高行内原子的边界光标只画一行", () => {
   equal(caretHeightInLine("paragraph", 720, 18), 22, "图片高度被误当成光标高度");
   equal(caretTopInLine(720, 22, 180, 18), 180, "超高原子前光标没有贴着顶部");

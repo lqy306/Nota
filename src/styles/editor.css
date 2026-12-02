@@ -431,6 +431,12 @@
   caret-color: transparent !important;
 }
 
+/* 标题的字体大小和行高由文档主题决定。标题使用浏览器原生 caret，避免
+   覆盖层按正文根节点的坐标定位时出现“光标跑到标题上方”的错位。 */
+.editor-mount .ProseMirror :is(h1, h2, h3, h4, h5, h6) {
+  caret-color: var(--accent) !important;
+}
+
 /* IME preedits advance before ProseMirror receives a document transaction.
    The detached overlay caret can stay at composition start, so restore the
    browser caret while the input method owns the composition. */
@@ -643,6 +649,14 @@ html[data-focus-dim="stronger"] {
 }
 
 .cm-editor.nota-focus .cm-line:not(.nota-focus-on) {
+  opacity: var(--focus-dim);
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+/* 普通代码、Mermaid 与块级 LaTeX 共用嵌入式 CodeMirror。它们不做句子切分：
+   无论外层采用哪种写作粒度，都只保留 CodeMirror 当前活动行，避免把代码标识符、
+   Mermaid 节点或 LaTeX 命令从中间截成“半句”。 */
+.editor-mount .ProseMirror.nota-focus .nota-code-cm.cm-focused .cm-line:not(.cm-activeLine) {
   opacity: var(--focus-dim);
   transition: opacity var(--duration-fast) var(--ease-out);
 }
